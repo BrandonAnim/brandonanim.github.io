@@ -1,0 +1,14 @@
+---
+interface Props { items: string[]; }
+const { items } = Astro.props;
+const row = [...items, ...items];
+---
+<div class="marquee" aria-label={items.join(', ')}>
+  <div class="marquee__track" aria-hidden="true">
+    {[0, 1].map(() => (
+      <ul>
+        {row.map((s) => <li>{s}<span class="marquee__star">✦</span></li>)}
+      </ul>
+    ))}
+  </div>
+</div>

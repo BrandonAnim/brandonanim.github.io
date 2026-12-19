@@ -1,0 +1,17 @@
+{
+  "name": "Bran",
+  "title": "Creative Director",
+  "location": "Berlin",
+  "email": "hello@example.com",
+  "description": "Bran is a Berlin-based creative director who leads brand, campaign and content work from strategy to launch.",
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    }
+  ]
+}

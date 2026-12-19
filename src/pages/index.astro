@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostItem from '../components/PostItem.astro';
+import Marquee from '../components/Marquee.astro';
+import home from '../data/home.json';
+import about from '../data/about.json';
+import site from '../data/site.json';
+
+const work = (await getCollection('work', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+const featured = work.filter((w) => w.data.featured);
+const shown = (featured.length ? featured : work).slice(0, 6);
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const words = home.heading.split(/\s+/);
+---
+<Base>
+  <section class={`hero${home.heroImage || home.heroVideo ? ' hero--media' : ''}`}>
+    {(home.heroImage || home.heroVideo) && (
+      <div class="hero__media" aria-hidden={home.heroVideo ? undefined : 'true'}>
+        {home.heroVideo ? (
+          <video class="hero__video" src={home.heroVideo} poster={home.heroImage || undefined} autoplay muted loop playsinline preload="auto"></video>
+        ) : (
+          <img src={home.heroImage} alt="" fetchpriority="high" />
+        )}
+      </div>
+    )}
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    <div class="hero__content wrap">
+      <h1 class="hero__title" aria-label={home.heading}>
+        {words.map((w, i) => (
+          <span class="word" aria-hidden="true"><span style={`--i:${i}`}>{w}</span></span>
+        ))}
+      </h1>
+      {home.heroVideo && (
+        <div class="hero__side">
+          <button class="sound-toggle" type="button" aria-pressed="false" data-cursor>
+              <span class="sound-toggle__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path class="sound-off" d="m22 9-6 6M16 9l6 6"/><path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </span>
+              <span class="sound-toggle__label">Sound on</span>
+          </button>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {about.skills.length > 0 && <Marquee items={about.skills} />}
+
+  <section id="work" class="section">
+    <div class="wrap section-head" data-reveal>
+      <h2>{home.workHeading}</h2>
+    </div>
+
+    <div class="stack wrap">
+      {shown.map((w, i) => (
+        <article class="stack-card" style={`--n:${i}`}>
+          <a class="stack-card__inner" href={`/work/${w.id}/`} data-cursor="View">
+            <div class="stack-card__text">
+              <h3>{w.data.title}</h3>
+              {w.data.summary && <p>{w.data.summary}</p>}
+              <ul class="tags">
+                {[w.data.client, w.data.year, ...w.data.tags].filter(Boolean).map((t) => <li>{t}</li>)}
+              </ul>
+            </div>
+            <div class="stack-card__media">
+              {w.data.cover ? <img src={w.data.cover} alt="" loading="lazy" /> : <div class="placeholder" />}
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="wrap center" data-reveal>
+      <a class="button" href="/work/" data-cursor>See all work</a>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="wrap section-head section-head--row" data-reveal>
+        <div>
+          <h2>Writing</h2>
+        </div>
+        <a class="link-arrow" href="/blog/" data-cursor>All posts →</a>
+      </div>
+      <ul class="post-list wrap">
+        {posts.map((p) => <PostItem href={`/blog/${p.id}/`} {...p.data} />)}
+      </ul>
+    </section>
+  )}
+</Base>

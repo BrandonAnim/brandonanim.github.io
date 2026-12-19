@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import about from '../data/about.json';
+import site from '../data/site.json';
+---
+<Base title="About">
+  <section class="about wrap">
+    <div class="about__text">
+      <h1 data-reveal>{about.heading}</h1>
+      <div class="prose" data-reveal set:html={about.body} />
+      <p data-reveal><a class="button" href={`mailto:${site.email}`} data-cursor>Get in touch</a></p>
+    </div>
+    {about.portrait && (
+      <div class="about__portrait" data-reveal>
+        <img src={about.portrait} alt={`Portrait of ${site.name}`} data-parallax="-0.06" />
+      </div>
+    )}
+  </section>
+
+  {about.skills.length > 0 && <Marquee items={about.skills} />}
+
+  {about.experience.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head" data-reveal>
+        <h2>Experience</h2>
+      </div>
+      <ul class="experience">
+        {about.experience.map((e) => (
+          <li data-reveal><strong>{e.company}</strong><span>{e.role}</span><span class="meta">{e.years}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

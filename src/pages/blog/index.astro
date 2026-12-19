@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostItem from '../../components/PostItem.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Base title="Writing">
+  <section class="page-head wrap">
+    <h1 data-reveal>Writing</h1>
+    <p class="lede" data-reveal>Notes on ideas, leadership and building creative teams.</p>
+  </section>
+  <section class="section">
+    <ul class="post-list wrap">
+      {posts.map((p) => <PostItem href={`/blog/${p.id}/`} {...p.data} />)}
+    </ul>
+  </section>
+</Base>

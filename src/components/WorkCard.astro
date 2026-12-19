@@ -1,0 +1,22 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  client?: string;
+  year?: string;
+  summary?: string;
+  cover?: string;
+  index?: number;
+}
+const { href, title, client, year, summary, cover, index = 0 } = Astro.props;
+---
+<a class="work-card" href={href} data-cursor="View" data-reveal style={`--d:${(index % 2) * 120}ms`}>
+  <div class="work-card__media">
+    {cover ? <img src={cover} alt="" loading="lazy" /> : <div class="placeholder" />}
+  </div>
+  <div class="work-card__text">
+    <h3>{title}</h3>
+    {(client || year) && <p class="meta">{[client, year].filter(Boolean).join(' · ')}</p>}
+    {summary && <p>{summary}</p>}
+  </div>
+</a>

@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work', ({ data }) => !data.draft))
+    .sort((a, b) => a.data.order - b.data.order);
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: work[(i + 1) % work.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const facts = [
+  ['Client', d.client],
+  ['Role', d.role],
+  ['Year', d.year],
+].filter(([, v]) => v);
+---
+<Base title={d.title} description={d.summary} image={d.cover}>
+  <article>
+    <header class="case-head wrap">
+      <a class="back" href="/work/" data-cursor>← All work</a>
+      <h1 data-reveal>{d.title}</h1>
+      {d.summary && <p class="lede" data-reveal>{d.summary}</p>}
+      {facts.length > 0 && (
+        <dl class="facts" data-reveal>
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          {d.tags.length > 0 && <div><dt>Focus</dt><dd>{d.tags.join(', ')}</dd></div>}
+        </dl>
+      )}
+    </header>
+    {d.cover && (
+      <div class="case-cover wrap" data-reveal>
+        <img src={d.cover} alt="" data-parallax="-0.08" />
+      </div>
+    )}
+    <div class="prose wrap-narrow" data-reveal>
+      <Content />
+    </div>
+  </article>
+  {next && next.id !== entry.id && (
+    <a class="next-project" href={`/work/${next.id}/`} data-cursor="Next">
+      <div class="wrap">
+        <span class="next-label">Next project</span>
+        <strong>{next.data.title}</strong>
+      </div>
+    </a>
+  )}
+</Base>

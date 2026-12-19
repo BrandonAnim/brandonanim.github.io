@@ -1,0 +1,13 @@
+---
+interface Props { href: string; title: string; date: Date; summary?: string; }
+const { href, title, date, summary } = Astro.props;
+const fmt = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<li class="post-item" data-reveal>
+  <a href={href} data-cursor="Read">
+    <time datetime={date.toISOString()}>{fmt}</time>
+    <span class="post-item__title">{title}</span>
+    {summary && <span class="post-item__summary">{summary}</span>}
+    <span class="post-item__arrow" aria-hidden="true">→</span>
+  </a>
+</li>

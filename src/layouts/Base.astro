@@ -1,0 +1,197 @@
+---
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+const { title, description = site.description, image } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.title}`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/work/', label: 'Work' },
+  { href: '/blog/', label: 'Writing' },
+  { href: '/about/', label: 'About' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d0d0c" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="logo" href="/" data-cursor>{site.name}<span class="logo__dot">.</span></a>
+        <nav aria-label="Main">
+          <ul>
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} data-cursor aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+            <li><a class="nav-cta" href={`mailto:${site.email}`} data-cursor>Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="footer-kicker" data-reveal>Got a brand to build or a story to tell?</p>
+        <a class="footer-cta" href={`mailto:${site.email}`} data-cursor="Say hi" data-reveal>
+          Let's talk<span class="footer-cta__arrow">↗</span>
+        </a>
+        <div class="footer-meta">
+          <span>© {new Date().getFullYear()} {site.name}{site.location && ` · ${site.location}`}</span>
+          <ul>
+            {site.social.map((s) => <li><a href={s.url} rel="me noopener" target="_blank" data-cursor>{s.label}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const root = document.documentElement;
+
+      // Scroll reveals
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+          }),
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      }
+
+      // Hero words in on load
+      requestAnimationFrame(() => root.classList.add('is-loaded'));
+
+      // Scroll-linked effects: progress bar, stacking cards, parallax
+      const progress = document.querySelector<HTMLElement>('.progress');
+      const stackCards = Array.from(document.querySelectorAll<HTMLElement>('.stack-card'));
+      const parallax = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const heroMedia = document.querySelector<HTMLElement>('.hero__media');
+      let ticking = false;
+
+      function update() {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+        if (header) {
+          // Stays pinned; fades to dark once it has passed the hero
+          const heroEl = document.querySelector<HTMLElement>('.hero--media');
+          const threshold = heroEl ? heroEl.offsetHeight - header.offsetHeight : 40;
+          header.classList.toggle('is-scrolled', y > threshold);
+        }
+
+        if (!reduce) {
+          stackCards.forEach((card, i) => {
+            const next = stackCards[i + 1];
+            const inner = card.firstElementChild as HTMLElement | null;
+            if (!inner) return;
+            if (!next) { inner.style.transform = ''; inner.style.filter = ''; return; }
+            const cardTop = card.getBoundingClientRect().top;
+            const nextTop = next.getBoundingClientRect().top;
+            const distance = Math.max(nextTop - cardTop, 1);
+            const span = window.innerHeight * 0.85;
+            const t = Math.min(Math.max(1 - (distance / span), 0), 1);
+            inner.style.transform = `scale(${1 - t * 0.08})`;
+            inner.style.filter = `brightness(${1 - t * 0.55})`;
+          });
+
+          if (heroMedia && root.classList.contains('is-loaded') && y < window.innerHeight * 1.2) {
+            // Media drifts slower than the page for a subtle depth effect
+            heroMedia.style.transform = `translate3d(0, ${y * 0.3}px, 0)`;
+          }
+
+          parallax.forEach((el) => {
+            const speed = parseFloat(el.dataset.parallax || '0.15');
+            const r = el.getBoundingClientRect();
+            const offset = (r.top + r.height / 2 - window.innerHeight / 2) * speed;
+            el.style.transform = `translate3d(0, ${offset}px, 0)`;
+          });
+        }
+        ticking = false;
+      }
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+
+      // Hero video sound toggle
+      const soundBtn = document.querySelector<HTMLButtonElement>('.sound-toggle');
+      const heroVideo = document.querySelector<HTMLVideoElement>('.hero__video');
+      if (soundBtn && heroVideo) {
+        const label = soundBtn.querySelector('.sound-toggle__label');
+        soundBtn.addEventListener('click', () => {
+          heroVideo.muted = !heroVideo.muted;
+          if (!heroVideo.muted) heroVideo.play().catch(() => {});
+          soundBtn.setAttribute('aria-pressed', String(!heroVideo.muted));
+          if (label) label.textContent = heroVideo.muted ? 'Sound on' : 'Sound off';
+        });
+      }
+      if (heroVideo && reduce) { heroVideo.pause(); heroVideo.removeAttribute('autoplay'); }
+
+      // Hover bubble on the footer "Let's talk" link only (pointer devices)
+      const cursor = document.querySelector<HTMLElement>('.cursor');
+      const label = cursor?.querySelector<HTMLElement>('.cursor__label');
+      const cta = document.querySelector<HTMLElement>('.footer-cta');
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (cursor && label && cta && finePointer && !reduce) {
+        root.classList.add('has-cursor');
+        label.textContent = cta.dataset.cursor || '';
+        let x = 0, y = 0, cx = 0, cy = 0, active = false;
+        const loop = () => {
+          if (!active) return;
+          cx += (x - cx) * 0.2; cy += (y - cy) * 0.2;
+          cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+          requestAnimationFrame(loop);
+        };
+        cta.addEventListener('mouseenter', (e) => {
+          x = cx = e.clientX; y = cy = e.clientY;
+          cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+          active = true;
+          cursor.classList.add('is-visible', 'is-label');
+          loop();
+        });
+        cta.addEventListener('mousemove', (e) => { x = e.clientX; y = e.clientY; });
+        cta.addEventListener('mouseleave', () => {
+          active = false;
+          cursor.classList.remove('is-visible', 'is-label');
+        });
+      }
+    </script>
+  </body>
+</html>

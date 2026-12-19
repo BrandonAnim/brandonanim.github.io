@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+
+const work = (await getCollection('work', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Work">
+  <section class="page-head wrap">
+    <h1 data-reveal>Work</h1>
+    <p class="lede" data-reveal>Brand, campaign and content work, from strategy to launch.</p>
+  </section>
+  <section class="wrap section">
+    <div class="work-grid">
+      {work.map((w, i) => <WorkCard href={`/work/${w.id}/`} index={i} {...w.data} />)}
+    </div>
+  </section>
+</Base>

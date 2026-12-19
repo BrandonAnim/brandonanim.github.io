@@ -1,0 +1,90 @@
+media:
+  input: public/images/uploads
+  output: /images/uploads
+
+content:
+  - name: work
+    label: Case studies
+    type: collection
+    path: src/content/work
+    filename: "{primary}.md"
+    view:
+      fields: [title, client, year, featured, draft]
+      primary: title
+      sort: [order, title]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: client, label: Client, type: string }
+      - { name: role, label: My role, type: string }
+      - { name: year, label: Year, type: string }
+      - { name: summary, label: Short summary, type: text, description: "One or two sentences shown on cards." }
+      - { name: cover, label: Cover image, type: image }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: order, label: Sort order, type: number, default: 100, description: "Lower numbers show first." }
+      - { name: featured, label: Show on homepage, type: boolean, default: false }
+      - { name: draft, label: Draft (hidden from site), type: boolean, default: false }
+      - { name: body, label: Case study, type: rich-text }
+
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Publish date, type: date, required: true }
+      - { name: summary, label: Short summary, type: text }
+      - { name: cover, label: Cover image, type: image }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: draft, label: Draft (hidden from site), type: boolean, default: false }
+      - { name: body, label: Post, type: rich-text }
+
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: name, label: Your name, type: string, required: true }
+      - { name: title, label: Job title, type: string }
+      - { name: location, label: Location, type: string }
+      - { name: email, label: Contact email, type: string }
+      - { name: description, label: SEO description, type: text }
+      - name: social
+        label: Social links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: url, label: URL, type: string }
+
+  - name: home
+    label: Homepage
+    type: file
+    path: src/data/home.json
+    fields:
+      - { name: heading, label: Headline, type: text, description: "The last word is shown in orange." }
+      - { name: heroImage, label: Featured image, type: image, description: "Fills the 16:9 hero behind the headline. Also used as the video's still frame. 16:9, about 2560 x 1440 px." }
+      - { name: heroVideo, label: Featured video (optional), type: file, description: "MP4 in 16:9, ideally under 10 MB. Fills the hero and plays muted on a loop, with a Sound on button. Leave empty to show the image." }
+      - { name: workHeading, label: Selected work heading, type: string }
+
+  - name: about
+    label: About page
+    type: file
+    path: src/data/about.json
+    fields:
+      - { name: heading, label: Heading, type: string }
+      - { name: portrait, label: Portrait photo, type: image }
+      - { name: body, label: About text, type: rich-text }
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - { name: company, label: Company, type: string }
+          - { name: role, label: Role, type: string }
+          - { name: years, label: Years, type: string }
+      - { name: skills, label: Skills, type: string, list: true }

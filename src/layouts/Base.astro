@@ -1,8 +1,7 @@
 ---
-import '@fontsource-variable/oswald';
-import '@fontsource-variable/source-serif-4';
-import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { colours, themeCss } from '../lib/theme';
 import site from '../data/site.json';
 import { show } from '../lib/sections';
 import { text } from '../lib/text';
@@ -27,7 +26,10 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d0d0c" />
+    <meta name="theme-color" content={colours.background} />
+    <Font cssVariable="--font-heading" preload />
+    <Font cssVariable="--font-text" preload />
+    <style is:inline set:html={themeCss}></style>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />

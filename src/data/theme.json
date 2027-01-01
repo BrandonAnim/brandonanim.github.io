@@ -1,0 +1,11 @@
+{
+  "headingFont": "Oswald",
+  "headingWeight": "500",
+  "bodyFont": "Source Serif 4",
+  "background": "#0d0d0c",
+  "panel": "#171715",
+  "text": "#f1ede6",
+  "mutedText": "#8f8a80",
+  "lines": "#2a2926",
+  "accent": "#ff6b3d"
+}

@@ -1,0 +1,11 @@
+{
+  "heroMedia": true,
+  "skillsBand": true,
+  "selectedWork": true,
+  "homeWriting": true,
+  "blog": true,
+  "about": true,
+  "portrait": true,
+  "experience": true,
+  "skills": true
+}

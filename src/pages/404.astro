@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { text } from '../lib/text';
 ---
-<Base title="Page not found">
+<Base title={text.notFound.heading}>
   <section class="page-head wrap">
-    <h1>Nothing here.</h1>
-    <p class="lede">That page may have moved. <a href="/" data-cursor>Head back home</a>.</p>
+    <h1>{text.notFound.heading}</h1>
+    <p class="lede">{text.notFound.text} <a href="/" data-cursor>{text.notFound.link}</a>.</p>
   </section>
 </Base>

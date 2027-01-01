@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { text } from '../../lib/text';
 
 export async function getStaticPaths() {
   const work = (await getCollection('work', ({ data }) => !data.draft))
@@ -15,21 +16,21 @@ const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const facts = [
-  ['Client', d.client],
-  ['Role', d.role],
-  ['Year', d.year],
+  [text.work.client, d.client],
+  [text.work.role, d.role],
+  [text.work.year, d.year],
 ].filter(([, v]) => v);
 ---
 <Base title={d.title} description={d.summary} image={d.cover}>
   <article>
     <header class="case-head wrap">
-      <a class="back" href="/work/" data-cursor>← All work</a>
+      <a class="back" href="/work/" data-cursor>{text.work.back}</a>
       <h1 data-reveal>{d.title}</h1>
       {d.summary && <p class="lede" data-reveal>{d.summary}</p>}
       {facts.length > 0 && (
         <dl class="facts" data-reveal>
           {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-          {d.tags.length > 0 && <div><dt>Focus</dt><dd>{d.tags.join(', ')}</dd></div>}
+          {d.tags.length > 0 && <div><dt>{text.work.focus}</dt><dd>{d.tags.join(', ')}</dd></div>}
         </dl>
       )}
     </header>
@@ -45,7 +46,7 @@ const facts = [
   {next && next.id !== entry.id && (
     <a class="next-project" href={`/work/${next.id}/`} data-cursor="Next">
       <div class="wrap">
-        <span class="next-label">Next project</span>
+        <span class="next-label">{text.work.next}</span>
         <strong>{next.data.title}</strong>
       </div>
     </a>

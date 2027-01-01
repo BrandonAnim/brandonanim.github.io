@@ -4,6 +4,8 @@ import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import '../styles/global.css';
 import site from '../data/site.json';
+import { show } from '../lib/sections';
+import { text } from '../lib/text';
 
 interface Props {
   title?: string;
@@ -14,9 +16,9 @@ const { title, description = site.description, image } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.title}`;
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/work/', label: 'Work' },
-  { href: '/blog/', label: 'Writing' },
-  { href: '/about/', label: 'About' },
+  { href: '/work/', label: text.menu.work },
+  ...(show('blog') ? [{ href: '/blog/', label: text.menu.writing }] : []),
+  ...(show('about') ? [{ href: '/about/', label: text.menu.about }] : []),
 ];
 ---
 <!doctype html>
@@ -36,7 +38,7 @@ const nav = [
   </head>
   <body>
     <div class="progress" aria-hidden="true"></div>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{text.menu.skipLink}</a>
 
     <header class="site-header">
       <div class="wrap site-header__inner">
@@ -48,7 +50,7 @@ const nav = [
                 <a href={item.href} data-cursor aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
               </li>
             ))}
-            <li><a class="nav-cta" href={`mailto:${site.email}`} data-cursor>Contact</a></li>
+            <li><a class="nav-cta" href={`mailto:${site.email}`} data-cursor>{text.menu.contact}</a></li>
           </ul>
         </nav>
       </div>
@@ -60,9 +62,9 @@ const nav = [
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="footer-kicker" data-reveal>Got a brand to build or a story to tell?</p>
-        <a class="footer-cta" href={`mailto:${site.email}`} data-cursor="Say hi" data-reveal>
-          Let's talk<span class="footer-cta__arrow">↗</span>
+        {text.footer.prompt && <p class="footer-kicker" data-reveal>{text.footer.prompt}</p>}
+        <a class="footer-cta" href={`mailto:${site.email}`} data-cursor={text.footer.hover} data-reveal>
+          {text.footer.cta}<span class="footer-cta__arrow">↗</span>
         </a>
         <div class="footer-meta">
           <span>© {new Date().getFullYear()} {site.name}{site.location && ` · ${site.location}`}</span>
@@ -159,7 +161,7 @@ const nav = [
           heroVideo.muted = !heroVideo.muted;
           if (!heroVideo.muted) heroVideo.play().catch(() => {});
           soundBtn.setAttribute('aria-pressed', String(!heroVideo.muted));
-          if (label) label.textContent = heroVideo.muted ? 'Sound on' : 'Sound off';
+          if (label) label.textContent = (heroVideo.muted ? soundBtn.dataset.on : soundBtn.dataset.off) || '';
         });
       }
       if (heroVideo && reduce) { heroVideo.pause(); heroVideo.removeAttribute('autoplay'); }

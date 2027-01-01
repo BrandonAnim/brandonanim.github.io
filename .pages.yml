@@ -1,3 +1,6 @@
+# Pages CMS configuration: https://pagescms.org/docs
+# This file decides what the editor sees at app.pagescms.org.
+
 media:
   input: public/images/uploads
   output: /images/uploads
@@ -88,3 +91,81 @@ content:
           - { name: role, label: Role, type: string }
           - { name: years, label: Years, type: string }
       - { name: skills, label: Skills, type: string, list: true }
+
+  - name: sections
+    label: Sections (show or hide)
+    type: file
+    path: src/data/sections.json
+    fields:
+      - { name: heroMedia, label: "Homepage: hero image or video", type: boolean, default: true, description: "Off shows just the headline on a dark background." }
+      - { name: skillsBand, label: "Homepage: scrolling skills band", type: boolean, default: true }
+      - { name: selectedWork, label: "Homepage: selected work", type: boolean, default: true, description: "The project cards. The Work page and case studies stay available." }
+      - { name: homeWriting, label: "Homepage: latest writing", type: boolean, default: true }
+      - { name: blog, label: "Whole site: blog", type: boolean, default: true, description: "Off hides the Writing link, the blog pages and the homepage writing section." }
+      - { name: about, label: "Whole site: About page", type: boolean, default: true, description: "Off hides the About page and its link in the menu." }
+      - { name: portrait, label: "About page: portrait photo", type: boolean, default: true }
+      - { name: experience, label: "About page: experience list", type: boolean, default: true }
+      - { name: skills, label: "About page: skills band", type: boolean, default: true }
+
+  - name: text
+    label: Site text
+    type: file
+    path: src/data/text.json
+    fields:
+      - name: menu
+        label: Menu
+        type: object
+        fields:
+          - { name: work, label: Work link, type: string }
+          - { name: writing, label: Writing link, type: string }
+          - { name: about, label: About link, type: string }
+          - { name: contact, label: Contact button, type: string }
+          - { name: skipLink, label: Skip link (for keyboard and screen reader users), type: string }
+      - name: footer
+        label: Footer
+        type: object
+        fields:
+          - { name: prompt, label: Line above the big link, type: string, description: "Leave empty to hide it." }
+          - { name: cta, label: Big link text, type: string }
+          - { name: hover, label: Bubble text on hover, type: string }
+      - name: homepage
+        label: Homepage
+        type: object
+        fields:
+          - { name: seeAllWork, label: Button under the projects, type: string }
+          - { name: writingHeading, label: Writing section heading, type: string }
+          - { name: allPosts, label: Link to all posts, type: string }
+          - { name: soundOn, label: Video sound button (while muted), type: string }
+          - { name: soundOff, label: Video sound button (while playing sound), type: string }
+      - name: work
+        label: Work page and case studies
+        type: object
+        fields:
+          - { name: heading, label: Work page heading, type: string }
+          - { name: intro, label: Work page intro, type: text, description: "Leave empty to hide it." }
+          - { name: back, label: Back link on case studies, type: string }
+          - { name: client, label: Client label, type: string }
+          - { name: role, label: Role label, type: string }
+          - { name: year, label: Year label, type: string }
+          - { name: focus, label: Tags label, type: string }
+          - { name: next, label: Next project label, type: string }
+      - name: writing
+        label: Writing page and posts
+        type: object
+        fields:
+          - { name: heading, label: Writing page heading, type: string }
+          - { name: intro, label: Writing page intro, type: text, description: "Leave empty to hide it." }
+          - { name: back, label: Back link on posts, type: string }
+      - name: about
+        label: About page
+        type: object
+        fields:
+          - { name: button, label: Contact button, type: string }
+          - { name: experienceHeading, label: Experience heading, type: string }
+      - name: notFound
+        label: Page not found (404)
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Message, type: string }
+          - { name: link, label: Link back home, type: string }

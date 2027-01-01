@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "work": "Work",
+    "writing": "Writing",
+    "about": "About",
+    "contact": "Contact",
+    "skipLink": "Skip to content"
+  },
+  "footer": {
+    "prompt": "Got a brand to build or a story to tell?",
+    "cta": "Let's talk",
+    "hover": "Say hi"
+  },
+  "homepage": {
+    "seeAllWork": "See all work",
+    "writingHeading": "Writing",
+    "allPosts": "All posts →",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
+  },
+  "work": {
+    "heading": "Work",
+    "intro": "Brand, campaign and content work, from strategy to launch.",
+    "back": "← All work",
+    "client": "Client",
+    "role": "Role",
+    "year": "Year",
+    "focus": "Focus",
+    "next": "Next project"
+  },
+  "writing": {
+    "heading": "Writing",
+    "intro": "Notes on ideas, leadership and building creative teams.",
+    "back": "← All writing"
+  },
+  "about": {
+    "button": "Get in touch",
+    "experienceHeading": "Experience"
+  },
+  "notFound": {
+    "heading": "Nothing here.",
+    "text": "That page may have moved.",
+    "link": "Head back home"
+  }
+}

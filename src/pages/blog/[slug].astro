@@ -1,8 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { show } from '../../lib/sections';
+import { text } from '../../lib/text';
 
 export async function getStaticPaths() {
+  if (!show('blog')) return [];
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
@@ -14,7 +17,7 @@ const fmt = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', 
 <Base title={d.title} description={d.summary} image={d.cover}>
   <article>
     <header class="post-head wrap-narrow">
-      <a class="back" href="/blog/" data-cursor>← All writing</a>
+      <a class="back" href="/blog/" data-cursor>{text.writing.back}</a>
       <time class="post-date" datetime={d.date.toISOString()} data-reveal>{fmt}</time>
       <h1 data-reveal>{d.title}</h1>
       {d.summary && <p class="lede" data-reveal>{d.summary}</p>}
